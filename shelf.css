@@ -184,6 +184,15 @@
 .art-case .shell {
   background-position: bottom center;
 }
+.shell span,
+.shelf-note,
+.under-shelf .catalogue {
+  font-family: var(--type);
+  text-transform: uppercase;
+}
+.under-shelf .catalogue {
+  position: static;
+}
 .shell span {
   display: flex;
   position: absolute;

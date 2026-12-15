@@ -11,13 +11,12 @@
     <meta name="theme-color" content="#111111" />
     <link rel="icon" href="design/icon.svg" type="image/svg+xml" />
     <link rel="preload" href="design/ink.webp" as="image" />
-    <link rel="preload" href="fonts/bebas-neue.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="style.css" />
-    <script src="script.js" defer></script>
-    <link rel="stylesheet" href="shelf.css" />
-    <script src="shelf.js" defer></script>
-    <script src="shows.js" defer></script>
-    <script src="dates.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=20261215-4" />
+    <script src="script.js?v=20261215-4" defer></script>
+    <link rel="stylesheet" href="shelf.css?v=20261215-4" />
+    <script src="shelf.js?v=20261215-4" defer></script>
+    <script src="shows.js?v=20261215-4" defer></script>
+    <script src="dates.js?v=20261215-4" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -332,7 +331,13 @@
               <button id="past" aria-pressed="false">Past shows</button>
             </div>
           </div>
-          <div id="tour-feed" aria-label="Upcoming shows on Bandsintown" role="region">
+          <!-- Feed only. dates.js combines these listings with the poster dates below. -->
+          <div
+            id="tour-feed"
+            aria-hidden="true"
+            inert
+            style="height: 0; overflow: hidden; visibility: hidden"
+          >
             <a
               class="bit-widget-initializer"
               data-artist-name="id_15655130"
@@ -342,6 +347,9 @@
               data-auto-style="false"
               data-font="Bebas Neue"
               data-date-format="D MMM YYYY"
+              data-date-capitalization="uppercase"
+              data-venue-capitalization="uppercase"
+              data-location-capitalization="uppercase"
               data-local-dates-position="hidden"
               data-display-past-dates="false"
               data-social-share-icon="false"
@@ -371,13 +379,9 @@
               data-layout-breakpoint="730"
             ></a>
           </div>
-          <div id="show-list" aria-live="polite">
+          <div id="show-list" aria-live="polite" aria-relevant="additions text">
             <noscript><a href="images/winter-poster.webp">See our winter gig poster</a></noscript>
           </div>
-          <details id="venue-guide" hidden>
-            <summary>Venue details &amp; calendars</summary>
-            <div id="guide-list"></div>
-          </details>
           <div class="tour-links">
             <a
               href="https://www.bandsintown.com/a/15655130-the-silent-archive"

@@ -75,9 +75,9 @@
       "DTSTAMP:" + utcStamp(new Date()),
       start,
       "SUMMARY:" + escapeField("The Silent Archive at " + show.venue),
-      "LOCATION:" + escapeField(show.venue + ", " + show.address),
+      "LOCATION:" + escapeField(show.venue + ", " + (show.address || show.city)),
       "DESCRIPTION:" + escapeField(show.info || ""),
-      "URL:" + (show.tickets || show.website),
+      "URL:" + (show.tickets || show.eventURL || show.website || profile),
       "END:VEVENT",
       "END:VCALENDAR",
       "",
@@ -125,101 +125,231 @@
     copy.append(element("p", "", dateLabel.format(date) + doors));
     const info = isPast ? (show.pastInfo ?? show.info) : show.info;
     if (info) copy.append(element("p", "", info));
-    copy.append(element("p", "show-address", show.address));
+    if (show.address) copy.append(element("p", "show-address", show.address));
 
     const links = element("div", "show-links");
-    const location = encodeURIComponent(show.venue + ", " + show.address);
-    if (show.tickets && !isPast) links.append(link("Tickets", show.tickets));
-    if (show.bandsintown && !isPast) {
-      links.append(link("Bandsintown", "https://www.bandsintown.com/e/" + show.bandsintown));
+    const mapQuery = encodeURIComponent(show.venue + ", " + (show.address || show.city));
+    if (!isPast) {
+      // The public event page also provides the box office and reminder controls
+      // when the widget uses JavaScript buttons instead of ordinary links.
+      const ticket = show.tickets;
+      const rsvp = show.rsvp;
+      if (ticket) addAction(links, "Tickets", ticket);
+      if (rsvp && rsvp !== ticket) addAction(links, "RSVP", rsvp, true);
+      if (show.eventURL && !ticket && !rsvp) addAction(links, "Tickets & RSVP", show.eventURL);
+      else if (show.eventURL && !rsvp && show.eventURL !== ticket)
+        addAction(links, "RSVP", show.eventURL, true);
+      else if (show.eventURL && !ticket && show.eventURL !== rsvp)
+        addAction(links, "Tickets", show.eventURL);
+      if (!ticket && !rsvp && !show.eventURL && show.live) links.append(link("Bandsintown", profile));
     }
     if (show.video) links.append(link("Watch the set", show.video));
-    links.append(link("Map", "https://www.google.com/maps/search/?api=1&query=" + location));
-    links.append(link("Venue", show.website));
+    links.append(link("Map", "https://www.google.com/maps/search/?api=1&query=" + mapQuery));
+    if (show.website) links.append(link("Venue", show.website));
     if (!isPast) links.append(calendarLink(show));
-
     details.append(copy, links);
     row.append(summary, details);
     return row;
   }
 
-  // The official widget owns its listings and ticket buttons. Preserve the
-  // printed dates and calendar downloads even on a slow or offline connection.
+  function addAction(links, label, href, outline = false) {
+    const action = link(label, href);
+    action.className = outline ? "box-office rsvp" : "box-office";
+    links.append(action);
+  }
+
+  // Share one set of rows with the saved gigs. From the widget we need only
+  // the visible event information and the public HTTPS destinations.
   const feed = document.getElementById("tour-feed");
-  const extras = document.getElementById("venue-guide");
-  const guide = document.getElementById("guide-list");
-  let pastView = false;
-  const rows = new Map();
+  const profile = document.querySelector(".tour-links a").href;
+  const eventBase = "https://www.bandsintown.com/e/";
+  const months = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+  const dayPattern =
+    /\b(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[,]?\s*(20\d{2})/i;
+  const compact = (text) => (text || "").replace(/\s+/g, " ").trim();
+  const venueKey = (name) =>
+    name
+      .toLowerCase()
+      .replace(/^the\s+/, "")
+      .replace(/[^\p{L}\p{N}]/gu, "");
+  const rowKey = (show) => show.date + "/" + venueKey(show.venue);
+  const eventId = (url) => url?.match(/\/e\/(\d+)/)?.[1];
 
-  function normalise(text) {
-    return text.toLowerCase().replace(/[^a-z0-9]/g, "");
+  function readDate(text) {
+    const match = text.match(dayPattern);
+    if (!match) return "";
+    const [, day, month, year] = match;
+    const index = months.indexOf(month.toLowerCase());
+    const value = new Date(Date.UTC(+year, index, +day));
+    if (value.getUTCMonth() !== index) return "";
+    return value.toISOString().slice(0, 10);
   }
 
-  // Match a poster date against the widget so we never list the same gig
-  // twice. Keep extra venue details for matched shows in the guide.
-  function alreadyListed(show, text) {
-    if (show.bandsintown && feed.querySelector('a[href*="/e/' + show.bandsintown.split("-")[0] + '"]'))
-      return true;
-    const day = new Date(show.date + "T00:00:00Z");
-    const stamp = normalise(day.getUTCDate() + monthLabel.format(day) + day.getUTCFullYear());
-    return text.includes(stamp) && text.includes(normalise(show.venue.replace(/^The /i, "")));
+  function readListing(root) {
+    const date = readDate(root.textContent);
+    if (!date) return null;
+    const read = (selector) => compact(root.querySelector(selector)?.textContent?.replace(dayPattern, ""));
+    const anchors = [...root.querySelectorAll("a[href]")];
+    if (root.matches("a[href]")) anchors.unshift(root);
+    const links = anchors.filter(
+      (a) => a.protocol === "https:" && /^https:\/\//i.test(a.getAttribute("href")),
+    );
+    const event = links.find((a) => /(^|\.)bandsintown\.com$/i.test(a.hostname) && eventId(a.href));
+    const findLink = (pattern) =>
+      links.find(
+        (a) => a !== event && pattern.test(compact(a.textContent) || a.getAttribute("aria-label") || ""),
+      )?.href;
+
+    // v3 can switch to compact markup on phones. Fall back to the individual
+    // text labels if a particular field no longer has its own class.
+    const labels = [];
+    const parts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (parts.nextNode()) {
+      const node = parts.currentNode;
+      if (node.parentElement.closest("style,script,svg")) continue;
+      const label = compact(node.textContent.replace(dayPattern, ""));
+      if (
+        label &&
+        !/^(rsvp|tickets?|buy tickets|get tickets|remind me|notify me|sold out|share|more info|details|vip)$/i.test(
+          label,
+        )
+      )
+        labels.push(label);
+    }
+    const [first, second] = labels.join(" · ").split(/\s*[·|]\s*/);
+    const venue = read(".bit-venue-name") || read(".bit-venue, [itemprop='name']") || first;
+    const city = read(".bit-location, .bit-city, [itemprop='addressLocality']") || second || "";
+    if (!venue || venue.length > 180) return null;
+    return {
+      date,
+      venue,
+      city,
+      live: true,
+      eventURL: event?.href,
+      tickets: findLink(/^(?:buy |get )?tickets?$/i),
+      rsvp: findLink(/^(rsvp|remind me)$/i),
+    };
   }
 
-  function reconcile() {
-    if (pastView) return;
-    const text = normalise(feed.textContent);
-    const hasEvents =
-      Boolean(
-        feed.querySelector(
-          '.bit-event, .bit-event-list-item, a[href*="bandsintown.com/e/"], .bit-event-datetime',
-        ),
-      ) || /[0-9]{1,2}(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)20[0-9]{2}/.test(text);
-    // Hide the vendor's empty state, including while its script is starting.
-    feed.classList.toggle("has-dates", hasEvents);
-    for (const [show, row] of rows) {
-      const destination = hasEvents && alreadyListed(show, text) ? guide : list;
-      if (row.parentElement !== destination) {
-        // A refreshed feed may send an earlier date back to either list.
-        const next = Array.from(destination.children).find(
-          (other) => other.querySelector("time")?.dateTime > show.date,
-        );
-        destination.insertBefore(row, next ?? null);
+  function widgetListings() {
+    const roots = new Set(feed.querySelectorAll(".bit-event, .bit-event-list-item"));
+    if (!roots.size) {
+      // Find a whole listing around a date without depending on the desktop
+      // class names. Avoid swallowing the next show or the widget header.
+      const walker = document.createTreeWalker(feed, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!readDate(node.textContent) || node.parentElement.closest("style,script,svg")) continue;
+        let root = node.parentElement;
+        while (root.parentElement !== feed) {
+          const parent = root.parentElement;
+          if (
+            !parent ||
+            parent.querySelector(".bit-widget-initializer") ||
+            parent.textContent.match(new RegExp(dayPattern.source, "ig"))?.length > 1
+          )
+            break;
+          if (root.querySelector("a,button,[role='button']") && /tickets|rsvp/i.test(root.textContent))
+            break;
+          root = parent;
+        }
+        roots.add(root);
       }
     }
-    extras.hidden = !guide.childElementCount;
-    list.hidden = hasEvents && !list.querySelector(".show");
+    return [...roots].map(readListing).filter(Boolean);
   }
 
-  function render(isPast) {
-    pastView = isPast;
-    upcoming.setAttribute("aria-pressed", String(!isPast));
-    past.setAttribute("aria-pressed", String(isPast));
-    feed.hidden = isPast;
-    extras.hidden = true;
-    extras.open = false;
-    guide.replaceChildren();
-    list.hidden = false;
-    const today = ukDay.format(new Date());
-    const dates = shows.filter((show) => (isPast ? show.date < today : show.date >= today));
-    dates.sort((a, b) => a.date.localeCompare(b.date));
-    if (isPast) dates.reverse();
-    rows.clear();
-    for (const show of dates) rows.set(show, showRow(show, isPast));
-    list.replaceChildren(...rows.values());
-    if (!dates.length) {
-      const empty = element("p", "show-empty");
-      empty.textContent = isPast
-        ? "No past shows yet."
-        : "Follow us on Bandsintown for new gig announcements.";
-      list.append(empty);
+  function liveDates(today) {
+    const dates = new Map();
+    for (const show of shows) {
+      if (show.date < today) continue;
+      dates.set(rowKey(show), {
+        ...show,
+        eventURL: show.bandsintown ? eventBase + show.bandsintown : undefined,
+      });
     }
-    reconcile();
+    for (const live of widgetListings()) {
+      const id = eventId(live.eventURL);
+      const foundByID = id && [...dates.values()].find((item) => eventId(item.eventURL) === id);
+      // A new day for a known event supersedes the poster's date and time.
+      if (foundByID && foundByID.date !== live.date) dates.delete(rowKey(foundByID));
+      if (live.date < today) continue;
+      const key = foundByID?.date === live.date ? rowKey(foundByID) : rowKey(live);
+      const saved = dates.get(key);
+      if (!saved) {
+        dates.set(key, live);
+        continue;
+      }
+      dates.set(key, {
+        ...saved,
+        live: true,
+        tickets: live.tickets || saved.tickets,
+        rsvp: live.rsvp || saved.rsvp,
+        eventURL: live.eventURL || saved.eventURL,
+      });
+    }
+    return [...dates.values()];
   }
 
-  // Reconcile late widget updates without rebuilding the widget or closing an
-  // open gig on every interaction. Saved dates work without the vendor script.
-  new MutationObserver(reconcile).observe(feed, { childList: true, subtree: true, characterData: true });
-  upcoming.addEventListener("click", () => render(false));
-  past.addEventListener("click", () => render(true));
-  render(false);
+  let pastView = false;
+  let previous = "";
+  function render() {
+    const today = ukDay.format(new Date());
+    const dates = pastView ? shows.filter((show) => show.date < today) : liveDates(today);
+    dates.sort((a, b) => a.date.localeCompare(b.date));
+    if (pastView) dates.reverse();
+    const state = JSON.stringify([pastView, dates]);
+    if (state === previous) return;
+    previous = state;
+    const openKey = list.querySelector("details[open]")?.dataset.key;
+    const focus = document.activeElement;
+    const focusKey = focus?.closest("#show-list .show")?.dataset.key;
+    const rows = dates.map((show) => {
+      const row = showRow(show, pastView);
+      row.dataset.key = rowKey(show);
+      row.open = row.dataset.key === openKey;
+      return row;
+    });
+    if (!rows.length)
+      rows.push(
+        element(
+          "p",
+          "show-empty",
+          pastView ? "No past shows yet." : "Follow us on Bandsintown for new gig announcements.",
+        ),
+      );
+    list.replaceChildren(...rows);
+    if (focusKey) {
+      const row = rows.find((row) => row.dataset.key === focusKey);
+      const target =
+        row &&
+        ([...row.querySelectorAll("a")].find((a) => a.textContent === focus.textContent) ||
+          row.querySelector("summary"));
+      target?.focus({ preventScroll: true });
+    }
+  }
+
+  function switchView(pastSelected) {
+    pastView = pastSelected;
+    upcoming.setAttribute("aria-pressed", String(!pastView));
+    past.setAttribute("aria-pressed", String(pastView));
+    render();
+  }
+
+  upcoming.addEventListener("click", () => switchView(false));
+  past.addEventListener("click", () => switchView(true));
+  // Render immediately, then merge any asynchronous feed updates. When the
+  // feed is unavailable the local poster rows and their calendars still work.
+  render();
+  let pending;
+  new MutationObserver(() => {
+    clearTimeout(pending);
+    if (!pastView) pending = setTimeout(render, 80);
+  }).observe(feed, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["href"],
+  });
 })();

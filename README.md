@@ -1,11 +1,17 @@
 # The Silent Archive
 
+## Updating the three-cassette version
+
+If the previous Spotify, Bandcamp and Bandsintown release is already in your repository, the five website files to replace together are `index.html`, `archive.html`, `style.css`, `shelf.css` and `dates.js`. This README has also been updated. If you are unsure which version is online, upload the complete folder contents as described below.
+
+Both pages request the new styles and scripts with a version at the end of each local URL. Keep the filenames on disk unchanged. For future releases, change the code after `?v=` in the two HTML files when you edit scripts or styles. The last section of `style.css` includes Bebas Neue so a missing font request cannot change the appearance of the labels.
+
 ## Publish to GitHub Pages
 
 1. Extract the ZIP on your computer. Open the folder that contains `index.html`.
 2. In your existing band repository on GitHub, choose **Add file → Upload files**. Drag in the files and folders from inside the extracted folder. The top level should contain `index.html`, `archive.html`, `images`, `design` and `fonts` alongside the scripts, styles and `CNAME`. Keep any unrelated repository files.
 3. Commit the update to the branch that publishes your site. Your Pages settings are `main` and `/ (root)`. The included `CNAME` keeps `thesilentarchive.co.uk` as the custom domain. Leave the 123 Reg records as they are.
-4. Once the Pages deployment finishes, open [the homepage](https://thesilentarchive.co.uk/) and [Live dates](https://thesilentarchive.co.uk/#dates) in a private window. Check the artist, the ticket buttons against [Bandsintown](https://www.bandsintown.com/a/15655130-the-silent-archive) and both pages on your phone.
+4. Once the Pages deployment finishes, open [the homepage](https://thesilentarchive.co.uk/) and [Live dates](https://thesilentarchive.co.uk/#dates) in a private window. Check that the three labels read **STUDIO**, **LIVE SET** and **ARTWORK**, then expand a gig with **Show info**. Compare the live listings with [Bandsintown](https://www.bandsintown.com/a/15655130-the-silent-archive). On Windows, press **Ctrl + F5** if an older page is still visible.
 
 To edit locally in VS Code, choose **File → Open Folder** and select the extracted site folder. No build or package installation is needed. Open `index.html` in a browser or use Live Preview. Try a viewport of 390 × 844 CSS pixels. The local images, poster, cassette controls and saved gig listings work offline. Online listings, players, maps and social links need an internet connection.
 
@@ -19,10 +25,11 @@ To edit locally in VS Code, choose **File → Open Folder** and select the extra
 
 ## Live dates
 
-- Publish new shows in [Bandsintown for Artists](https://artists.bandsintown.com/). The official events widget in `index.html` requests the upcoming listings for artist ID `15655130` on each visit. Use Bandsintown to update ticket links and announcements. Nothing needs to be entered into GitHub for ordinary new listings.
-- The two winter dates from the poster are stored separately in `shows.js`. If the widget is blocked, offline, empty or still loading, the website keeps the local listings and the **Follow on Bandsintown** link available. A working feed can show additional gigs. When a poster date is also listed by the widget, its local map and calendar links move to **Venue details & calendars**.
-- Check the show at The Horn on 23 January 2027 in your artist dashboard. It was on the supplied poster and missing from the public artist page at the time of the update. The Dublin Castle links to its published event. During local testing the widget returned an empty list, so compare the hosted page with the artist profile after publishing.
-- **Past shows** uses the local archive. Local dates roll into the archive after the show day in London. For a new gig to remain available in this archive or offline, add it to `shows.js`. Remove or update any local entry if a show is cancelled or rescheduled. The original poster stays unchanged.
+- Publish new shows in [Bandsintown for Artists](https://artists.bandsintown.com/). The homepage requests the official widget for artist ID `15655130` and uses the dates it can read to build one chronological list. Live and saved gigs share the same Bebas Neue layout.
+- **Show info** opens the details. Where the widget provides separate ticket and RSVP links, both are available. A combined **Tickets & RSVP** button opens the public event page if the widget only supplies that link.
+- `shows.js` holds the poster dates and past shows. A matching event ID or date and venue combine into one row with the saved address, calendar download and live links. Keep these saved details current if a gig moves, changes venue or gets cancelled.
+- If the service is slow, blocked, empty or changes its formatting, the saved dates and **Follow on Bandsintown** link remain available. The site reads the widget with the English date format `D MMM YYYY`. If the service changes its output, check `readListing` in `dates.js`. The poster lists The Horn on 23 January 2027, so it stays visible even if only The Dublin Castle is returned.
+- **Past shows** uses the local archive. Saved gigs move there after the day of the show in London. To keep a new show in the archive and available offline, add it to `shows.js`.
 - The domain and artist links are public. There are no passwords or API keys to configure. Both music players load only when requested. The homepage contacts Bandsintown for the feed on page load.
 
 ## Pick a tape
@@ -32,8 +39,6 @@ Click or tap a cassette to change the display above the shelf. Select the same t
 - **Studio** loads Bandcamp inside the photo frame. **Play on Spotify** opens the full music panel. Press play to start. Ejecting or switching tapes stops the music.
 - **Live Set** links to the Club 85 performance on YouTube. **Choose a song** jumps to the eight tracks on the Archive page.
 - **Artwork** lets you swipe through the seven prints. Tap a print to enlarge it. The arrow keys move between prints and Escape closes the viewer.
-
-To check the mobile layout, try a viewport of 390 × 844 CSS pixels.
 
 ## Edit the site
 
@@ -69,7 +74,7 @@ The dates on the printed poster were read as December 2026 and January 2027. The
 
 ## Reference links
 
-The supplied image files are unchanged. The framing of the live photograph is controlled in `shelf.css`. Check image permissions and any credit requirements before publishing.
+The original images are in `images/`. The framing of the live photograph is controlled in `shelf.css`.
 
 - [Fold // No Vacancy on Bandcamp](https://thesilentarchive.bandcamp.com/album/fold-no-vacancy)
 - [Band biography on Bandsintown](https://www.bandsintown.com/a/15655130-the-silent-archive)
