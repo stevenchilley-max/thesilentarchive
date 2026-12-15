@@ -91,8 +91,11 @@
     fullSize.classList.toggle("stage-image", link.classList.contains("photo-link"));
     fullSize.src = photoURL(link);
     fullSize.alt = title;
-    $(".viewer figcaption").textContent =
-      (collection.length > 1 ? selected + 1 + " / " + collection.length + "  —  " : "") + title;
+    // Show just the counter for artwork. Keep image descriptions in the alt text.
+    const counter = collection.length > 1 ? selected + 1 + " / " + collection.length : "";
+    $(".viewer figcaption").textContent = link.classList.contains("photo-link")
+      ? [counter, title].filter(Boolean).join("  —  ")
+      : counter;
   }
   links.forEach((link) =>
     link.addEventListener("click", (event) => {
