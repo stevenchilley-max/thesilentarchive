@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 158" width="276" height="158"><g transform="translate(3 3) scale(1 1)" fill="#f4f0e5"><path fill-rule="evenodd" transform="translate(0 0.1) rotate(0.26 36.5 75)"  d="M0 0 H73V25H52V150H21V25H0Z"/><path fill-rule="evenodd" transform="translate(76 0.0) rotate(-0.22 37 75)"  d="M1 101H31V120Q31 129 38 129Q45 129 45 119V106C45 95 40 92 25 79C7 63 1 56 1 37C1 11 12 -1 38 -1Q73 -1 73 31V46H44V31Q44 22 37 22Q30 22 30 31V37C30 48 34 51 51 66C71 84 75 90 75 110C75 140 65 151 37 151Q1 151 1 119Z"/><path fill-rule="evenodd" transform="translate(153 -0.3) rotate(0.11 42.5 75)"  d="M0 150L19 0H67L85 150H54L52 123H32L30 150ZM33 99H50L42 26Z"/><path fill-rule="evenodd" transform="translate(241 -0.3) rotate(0.05 14.5 75)" fill="#ff347d" d="M0 120H29V150H0Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 158" width="276" height="158">
+<title>TSA.</title>
+<!-- Lettering outlined in Bebas Neue Regular, Dharma Type -->
+<g transform="translate(3,153) scale(0.212,-0.212)"><path fill="#f4f0e5" transform="translate(-12,0)" d="M127 600H12V700H352V600H237V0H127Z"/>
+<path fill="#f4f0e5" transform="translate(350,0)" d="M22 166V206H126V158Q126 90 183 90Q211 90 225.5 106.5Q240 123 240 160Q240 204 220.0 237.5Q200 271 146 318Q78 378 51.0 426.5Q24 475 24 536Q24 619 66.0 664.5Q108 710 188 710Q267 710 307.5 664.5Q348 619 348 534V505H244V541Q244 577 230.0 593.5Q216 610 189 610Q134 610 134 543Q134 505 154.5 472.0Q175 439 229 392Q298 332 324.0 283.0Q350 234 350 168Q350 82 307.5 36.0Q265 -10 184 -10Q104 -10 63.0 35.5Q22 81 22 166Z"/>
+<path fill="#f4f0e5" transform="translate(720,0)" d="M126 700H275L389 0H279L259 139V137H134L114 0H12ZM246 232 197 578H195L147 232Z"/>
+<path fill="#ff347d" transform="translate(1119,0)" d="M41 106H147V0H41Z"/></g>
+</svg>

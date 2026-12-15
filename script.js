@@ -29,77 +29,84 @@
     if (event.relatedTarget && !header.contains(event.relatedTarget)) toggleMenu(false);
   });
 
-  // The B side leads to the live set and its song chapters.
-  const cassette = $(".mixtape");
-  if (cassette) {
-    const play = $("#play");
-    const release = play.href;
-    cassette.addEventListener("click", () => {
-      const live = cassette.getAttribute("aria-pressed") !== "true";
-      cassette.setAttribute("aria-pressed", String(live));
-      cassette.setAttribute(
-        "aria-label",
-        live ? "Flip cassette to side A, Fold and No Vacancy" : "Flip cassette to side B, live at Club 85",
-      );
-      $("#play-text").textContent = live ? "Watch live" : "Listen now";
-      $("#flip-label").textContent = live ? "Flip back!" : "Flip me!";
-      $("#tape-status").textContent = live
-        ? "Side B. Live at Club 85. Watch live is now available."
-        : "Side A. Fold and No Vacancy. Select Listen now to hear the record.";
-      play.href = live ? "archive.html#live-set" : release;
-      play.target = live ? "_self" : "_blank";
-      play.toggleAttribute("data-listen", !live);
-      if (live) play.removeAttribute("aria-haspopup");
-      else play.setAttribute("aria-haspopup", "dialog");
-    });
-  }
-
-  // Wait for an explicit click before contacting Bandcamp. Stop audio on close.
+  // Only mount a player when requested. Replacing the iframe stops the previous stream.
   const player = $(".player");
   const mount = $(".embed");
-  all("[data-listen]").forEach((link) =>
-    link.addEventListener("click", (event) => {
-      if (
-        !link.hasAttribute("data-listen") ||
-        !player?.showModal ||
-        event.metaKey ||
-        event.ctrlKey ||
-        event.shiftKey
-      )
-        return;
-      event.preventDefault();
-      const frame = document.createElement("iframe");
+  const services = all("[data-service]");
+  const externalLinks = all("[data-external]");
+  const spotifyArtist = $('[data-external="spotify"]').href;
+  let returnTo;
+
+  function loadMusic(service) {
+    if (mount.dataset.playing === service && mount.firstElementChild) return;
+    const frame = document.createElement("iframe");
+    if (service === "spotify") {
+      frame.title = "The Silent Archive on Spotify";
+      frame.src = spotifyArtist.replace("/artist/", "/embed/artist/") + "?utm_source=generator&theme=0";
+      frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      frame.allowFullscreen = true;
+    } else {
       frame.title = "Fold and No Vacancy by The Silent Archive on Bandcamp";
       frame.src = mount.dataset.src;
       frame.allow = "autoplay";
-      mount.replaceChildren(frame);
+    }
+    services.forEach((button) =>
+      button.setAttribute("aria-pressed", String(button.dataset.service === service)),
+    );
+    externalLinks.forEach((link) => (link.hidden = link.dataset.external !== service));
+    mount.dataset.playing = service;
+    mount.replaceChildren(frame);
+  }
+
+  services.forEach((button) => button.addEventListener("click", () => loadMusic(button.dataset.service)));
+  all("[data-listen]").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      if (!player?.showModal || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      returnTo = link.closest("#studio") ? $('[data-tape="studio"]') : link;
+      document.dispatchEvent(new Event("open-studio-dialog"));
+      loadMusic("spotify");
       player.showModal();
     }),
   );
-  player?.addEventListener("close", () => mount.replaceChildren());
+  player.addEventListener("close", () => {
+    mount.replaceChildren();
+    returnTo?.focus({ preventScroll: true });
+  });
 
   // Use the full, original images for the lightbox. Links still work without JS.
-  const gallery = all("[data-photo], [data-poster]");
+  const links = all("[data-photo], [data-poster]");
+  const photoURL = (link) => link.href || link.querySelector("img").src;
+  // The shows section and the tape shelf share the same tour poster.
+  const gallery = Array.from(new Map(links.map((link) => [photoURL(link), link])).values());
+  const prints = gallery.filter((link) => !link.classList.contains("photo-link"));
+  let collection = gallery;
   const viewer = $(".viewer");
   const fullSize = $(".viewer img");
   let selected = 0;
   function showImage(index) {
-    selected = (index + gallery.length) % gallery.length;
-    const link = gallery[selected];
+    selected = (index + collection.length) % collection.length;
+    const link = collection[selected];
     const title = link.querySelector("img")?.alt || "Winter shows — Hitchin, Camden and St Albans";
-    fullSize.src = link.href;
+    fullSize.classList.toggle("stage-image", link.classList.contains("photo-link"));
+    fullSize.src = photoURL(link);
     fullSize.alt = title;
     $(".viewer figcaption").textContent =
-      (gallery.length > 1 ? selected + 1 + " / " + gallery.length + "  —  " : "") + title;
+      (collection.length > 1 ? selected + 1 + " / " + collection.length + "  —  " : "") + title;
   }
-  gallery.forEach((link, index) =>
+  links.forEach((link) =>
     link.addEventListener("click", (event) => {
       if (!viewer?.showModal || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      showImage(index);
+      // Keep the print numbers consistent when enlarging the artwork.
+      collection = link.classList.contains("photo-link") ? gallery : prints;
+      showImage(collection.findIndex((item) => photoURL(item) === photoURL(link)));
       viewer.showModal();
     }),
   );
+  viewer.addEventListener("close", () => {
+    document.dispatchEvent(new CustomEvent("return-to-print", { detail: photoURL(collection[selected]) }));
+  });
   if (gallery.length > 1) {
     $(".previous").addEventListener("click", () => showImage(selected - 1));
     $(".next").addEventListener("click", () => showImage(selected + 1));

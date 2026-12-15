@@ -1,4 +1,5 @@
-// Add a gig by copying a block below. The site sorts the dates for you.
+// Add new gigs in Bandsintown for Artists. These entries are the local
+// poster, offline backup and archive. Keep them in step if a date changes.
 // Use YYYY-MM-DD. Leave out 'doors' if the time isn't confirmed.
 // For UK doors, use e.g. 19:00+00:00 in GMT or 19:00+01:00 in BST.
 // Optional 'tickets' and 'video' fields take links. 'pastInfo' replaces
@@ -16,6 +17,7 @@ const shows = [
   {
     date: "2026-12-20",
     venue: "The Dublin Castle",
+    bandsintown: "109130772-the-silent-archive-at-the-dublin-castle",
     city: "Camden, London",
     address: "94 Parkway, Camden, London, NW1 7AN",
     website: "https://thedublincastle.com/",
@@ -37,7 +39,7 @@ const shows = [
     city: "Hitchin",
     address: "74–77 Whinbush Road, Hitchin, SG5 1PZ",
     website: "https://club-85.co.uk/",
-    info: "Our eight-song set, filmed by Nick Parsons.",
+    info: "Eight songs, from Disarm to Fold.",
     video: "archive.html#live-set",
   },
 ];

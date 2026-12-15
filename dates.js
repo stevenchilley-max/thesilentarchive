@@ -1,4 +1,4 @@
-// The dates and venue details live in shows.js.
+// Upcoming listings come from Bandsintown. Poster dates and the archive live in shows.js.
 (() => {
   const list = document.getElementById("show-list");
   if (!list) return;
@@ -130,6 +130,9 @@
     const links = element("div", "show-links");
     const location = encodeURIComponent(show.venue + ", " + show.address);
     if (show.tickets && !isPast) links.append(link("Tickets", show.tickets));
+    if (show.bandsintown && !isPast) {
+      links.append(link("Bandsintown", "https://www.bandsintown.com/e/" + show.bandsintown));
+    }
     if (show.video) links.append(link("Watch the set", show.video));
     links.append(link("Map", "https://www.google.com/maps/search/?api=1&query=" + location));
     links.append(link("Venue", show.website));
@@ -140,30 +143,82 @@
     return row;
   }
 
-  function render(isPast) {
-    upcoming.setAttribute("aria-pressed", String(!isPast));
-    past.setAttribute("aria-pressed", String(isPast));
-    const today = ukDay.format(new Date());
-    const dates = shows.filter((show) => show.date < today === isPast);
-    dates.sort((a, b) => a.date.localeCompare(b.date));
-    if (isPast) dates.reverse();
-    list.replaceChildren(...dates.map((show) => showRow(show, isPast)));
+  // The official widget owns its listings and ticket buttons. Preserve the
+  // printed dates and calendar downloads even on a slow or offline connection.
+  const feed = document.getElementById("tour-feed");
+  const extras = document.getElementById("venue-guide");
+  const guide = document.getElementById("guide-list");
+  let pastView = false;
+  const rows = new Map();
 
-    if (!dates.length) {
-      const empty = element("p", "show-empty");
-      if (isPast) {
-        empty.textContent = "No past shows yet.";
-      } else {
-        empty.append(
-          "For new dates, follow us on ",
-          link("Instagram", "https://www.instagram.com/thesilentarchiveofficial/"),
-          ".",
-        );
-      }
-      list.append(empty);
-    }
+  function normalise(text) {
+    return text.toLowerCase().replace(/[^a-z0-9]/g, "");
   }
 
+  // Match a poster date against the widget so we never list the same gig
+  // twice. Keep extra venue details for matched shows in the guide.
+  function alreadyListed(show, text) {
+    if (show.bandsintown && feed.querySelector('a[href*="/e/' + show.bandsintown.split("-")[0] + '"]'))
+      return true;
+    const day = new Date(show.date + "T00:00:00Z");
+    const stamp = normalise(day.getUTCDate() + monthLabel.format(day) + day.getUTCFullYear());
+    return text.includes(stamp) && text.includes(normalise(show.venue.replace(/^The /i, "")));
+  }
+
+  function reconcile() {
+    if (pastView) return;
+    const text = normalise(feed.textContent);
+    const hasEvents =
+      Boolean(
+        feed.querySelector(
+          '.bit-event, .bit-event-list-item, a[href*="bandsintown.com/e/"], .bit-event-datetime',
+        ),
+      ) || /[0-9]{1,2}(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)20[0-9]{2}/.test(text);
+    // Hide the vendor's empty state, including while its script is starting.
+    feed.classList.toggle("has-dates", hasEvents);
+    for (const [show, row] of rows) {
+      const destination = hasEvents && alreadyListed(show, text) ? guide : list;
+      if (row.parentElement !== destination) {
+        // A refreshed feed may send an earlier date back to either list.
+        const next = Array.from(destination.children).find(
+          (other) => other.querySelector("time")?.dateTime > show.date,
+        );
+        destination.insertBefore(row, next ?? null);
+      }
+    }
+    extras.hidden = !guide.childElementCount;
+    list.hidden = hasEvents && !list.querySelector(".show");
+  }
+
+  function render(isPast) {
+    pastView = isPast;
+    upcoming.setAttribute("aria-pressed", String(!isPast));
+    past.setAttribute("aria-pressed", String(isPast));
+    feed.hidden = isPast;
+    extras.hidden = true;
+    extras.open = false;
+    guide.replaceChildren();
+    list.hidden = false;
+    const today = ukDay.format(new Date());
+    const dates = shows.filter((show) => (isPast ? show.date < today : show.date >= today));
+    dates.sort((a, b) => a.date.localeCompare(b.date));
+    if (isPast) dates.reverse();
+    rows.clear();
+    for (const show of dates) rows.set(show, showRow(show, isPast));
+    list.replaceChildren(...rows.values());
+    if (!dates.length) {
+      const empty = element("p", "show-empty");
+      empty.textContent = isPast
+        ? "No past shows yet."
+        : "Follow us on Bandsintown for new gig announcements.";
+      list.append(empty);
+    }
+    reconcile();
+  }
+
+  // Reconcile late widget updates without rebuilding the widget or closing an
+  // open gig on every interaction. Saved dates work without the vendor script.
+  new MutationObserver(reconcile).observe(feed, { childList: true, subtree: true, characterData: true });
   upcoming.addEventListener("click", () => render(false));
   past.addEventListener("click", () => render(true));
   render(false);

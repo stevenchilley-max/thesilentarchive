@@ -1,42 +1,18 @@
 /* THE SILENT ARCHIVE
    All type, photographs and graphic elements are local to this folder. */
 @font-face {
-  font-family: Barlow;
-  src: url(fonts/barlow-condensed.ttf);
-  font-weight: 700;
+  font-family: "Bebas Neue";
+  src: url(fonts/bebas-neue.ttf) format("truetype");
+  font-weight: 400;
+  font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: Oswald;
-  src: url(fonts/oswald.ttf);
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: DMMono;
-  src: url(fonts/dm-mono.ttf);
-  font-display: swap;
-}
-@font-face {
-  font-family: Caveat;
-  src: url(fonts/caveat.ttf);
-  font-weight: 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Inter;
-  src: url(fonts/inter.ttf);
-  font-display: swap;
-}
-
 :root {
   --black: #101010;
   --white: #f4f0e5;
   --paper: #eeeae0;
   --pink: #ff347d;
-  --mono: DMMono, "Courier New", monospace;
-  --display: Oswald, Impact, sans-serif;
-  --label: Barlow, "Arial Narrow", sans-serif;
+  --type: "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --header: clamp(5rem, 6.45vw, 6.6rem);
   --wrap: min(83.5%, 90rem);
 }
@@ -51,10 +27,9 @@ body {
   margin: 0;
   background: var(--black);
   color: var(--white);
-  font:
-    1rem/1.65 Inter,
-    Arial,
-    sans-serif;
+  font: 400 1.23rem/1.46 var(--type);
+  font-synthesis: none;
+  letter-spacing: 0.032em;
 }
 a {
   color: inherit;
@@ -122,9 +97,8 @@ figure {
 h2,
 .headline {
   text-transform: uppercase;
-  font: 700 clamp(3.3rem, 5.1vw, 5.65rem) / 1 var(--display);
-  letter-spacing: -0.023em;
-  -webkit-text-stroke: 0.018em;
+  font: 400 clamp(3.3rem, 5.1vw, 5.65rem) / 1 var(--type);
+  letter-spacing: 0.006em;
 }
 h2 span,
 .headline span {
@@ -135,13 +109,13 @@ h2 span,
 .catalogue,
 .colophon,
 .text-link {
-  font-family: var(--mono);
+  font-family: var(--type);
   text-transform: uppercase;
   letter-spacing: 0.075em;
 }
 .mono,
 .text-link {
-  font-size: 0.875rem;
+  font-size: 1.02rem;
 }
 .mono {
   line-height: 1.5;
@@ -159,7 +133,7 @@ h2 span,
   white-space: nowrap;
   color: var(--fg);
   background: var(--fill);
-  font: 700 clamp(1.18rem, 1.5vw, 1.6rem) / 1 var(--label);
+  font: 400 clamp(1.32rem, 1.66vw, 1.7rem) / 1 var(--type);
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.035em;
@@ -281,7 +255,7 @@ nav a,
 .filters button {
   position: relative;
   padding: 0.7rem 0;
-  font: 700 clamp(1.04rem, 1.29vw, 1.4rem) / 1.2 var(--label);
+  font: 400 clamp(1.19rem, 1.48vw, 1.45rem) / 1.2 var(--type);
   letter-spacing: 0.07em;
   text-transform: uppercase;
   text-decoration: none;
@@ -359,17 +333,17 @@ nav a:is(:hover, [aria-current="page"])::after,
 }
 .hero-copy {
   z-index: 1;
-  width: 46%;
+  width: 44%;
   position: relative;
 }
 .wordmark {
-  width: min(31vw, 33.8rem);
+  width: min(32.5vw, 34.8rem);
   transform: rotate(-2.4deg);
   transform-origin: 50% 56%;
   margin-bottom: clamp(1.5rem, 2.2vw, 2.5rem);
 }
 .genre {
-  font-size: clamp(0.91rem, 1.12vw, 1.27rem);
+  font-size: clamp(1.12rem, 1.5vw, 1.4rem);
   letter-spacing: 0.135em;
   line-height: 1.25;
 }
@@ -388,182 +362,6 @@ nav a:is(:hover, [aria-current="page"])::after,
   min-width: clamp(10rem, 13.4vw, 14.7rem);
   padding-inline: 1.15em;
 }
-.catalogue {
-  position: absolute;
-  bottom: 8%;
-  right: -3%;
-  display: grid;
-  gap: 0.18em;
-  justify-items: stretch;
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  opacity: 0.85;
-}
-.catalogue img {
-  width: 100%;
-  height: 1.9em;
-}
-
-/* The two-sided tape */
-.mixtape {
-  position: absolute;
-  display: block;
-  width: 49%;
-  aspect-ratio: 3/2;
-  right: 1.3%;
-  top: 45.2%;
-  transform: translateY(-50%);
-  perspective: 95rem;
-  outline-offset: 2rem;
-  container-type: inline-size;
-  touch-action: manipulation;
-}
-.tape-angle,
-.tape-body,
-.face {
-  display: block;
-  position: absolute;
-  inset: 0;
-}
-.tape-angle {
-  transform: rotate(11deg);
-  transform-style: preserve-3d;
-  transition: transform 0.4s cubic-bezier(0.2, 0.88, 0.29, 1.25);
-}
-.tape-body {
-  transform-style: preserve-3d;
-  transition: transform 0.75s cubic-bezier(0.5, 0, 0.14, 1);
-}
-.face {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.face > img {
-  width: 100%;
-  filter: drop-shadow(1.8cqw 3.6cqw 1cqw #0009) drop-shadow(0 1cqw 0 #070609);
-}
-.back {
-  transform: rotateY(180deg);
-}
-.back > img {
-  filter: grayscale(100%) drop-shadow(1.8cqw 3.6cqw 1cqw #0009) drop-shadow(0 1cqw 0 #070609);
-}
-.mixtape[aria-pressed="true"] .tape-body {
-  transform: rotateY(180deg);
-}
-.mixtape[aria-pressed="true"] .tape-angle {
-  transform: rotate(7deg);
-}
-.tape-writing {
-  inset: 11.5% 6% auto;
-  position: absolute;
-  height: 20%;
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  color: #171516;
-  font:
-    700 8.25cqw/1 Caveat,
-    cursive;
-  text-transform: uppercase;
-  white-space: nowrap;
-  mix-blend-mode: multiply;
-  transform: rotate(-1deg);
-  -webkit-text-stroke: 0.18cqw;
-  letter-spacing: -0.035em;
-}
-.side {
-  display: grid;
-  place-items: center;
-  font-size: 8cqw;
-  position: relative;
-  transform: rotate(-9deg);
-  padding-bottom: 1cqw;
-}
-.side::before,
-.side::after {
-  content: "";
-  position: absolute;
-  inset: -0.7cqw -2cqw;
-  border: 0.48cqw solid currentColor;
-  border-radius: 55% 49% 50% 43%;
-  transform: rotate(-11deg);
-}
-.side::after {
-  transform: rotate(25deg);
-  inset: -0.5cqw -2.2cqw -0.3cqw -1.8cqw;
-  border-width: 0.29cqw;
-}
-.song {
-  transform: rotate(0.25deg) skew(-3deg);
-}
-.back .song {
-  letter-spacing: 0.015em;
-}
-.sparks {
-  position: absolute;
-  width: 17%;
-  left: -8%;
-  top: -18%;
-  transform: rotate(-11deg);
-  transition: transform 0.32s ease;
-}
-.flip-note {
-  display: flex;
-  align-items: end;
-  gap: 0.44em;
-  position: absolute;
-  left: 10%;
-  top: 104%;
-  font:
-    700 6.65cqw/1 Caveat,
-    cursive;
-  white-space: nowrap;
-  transform: rotate(-7deg);
-  text-shadow: 0 1px 5px #0008;
-}
-.flip-note svg {
-  width: 3.1em;
-  transform: translateY(-0.18em);
-  filter: drop-shadow(1px 1px 1px #0008);
-}
-.hub {
-  position: absolute;
-  width: 13.8%;
-  aspect-ratio: 1;
-  left: 20.77%;
-  top: 36.9%;
-  border-radius: 50%;
-  background: url(design/cassette.webp) 24.1% 46.5%/724.64% auto;
-  transition: transform 1.25s cubic-bezier(0.15, 0.6, 0.25, 1);
-}
-.hub-right {
-  left: 65.65%;
-  background-position: 76.17% 46.45%;
-}
-.mixtape[aria-pressed="true"] .back .hub {
-  transform: rotate(300deg);
-}
-@media (hover: hover) {
-  .mixtape:hover .tape-angle {
-    transform: rotate(7deg) translateY(-2%) scale(1.026);
-  }
-  .mixtape[aria-pressed="true"]:hover .tape-angle {
-    transform: rotate(11deg) scale(1.026);
-  }
-  .mixtape:hover .sparks {
-    transform: rotate(-20deg) scale(1.14);
-  }
-  .mixtape:hover .front .hub {
-    transform: rotate(240deg);
-  }
-  .mixtape:hover .flip-note {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.1em;
-  }
-}
-
 /* Shows and paper edges */
 .paper {
   position: relative;
@@ -609,7 +407,7 @@ nav a:is(:hover, [aria-current="page"])::after,
   gap: 2.2rem;
 }
 .filters button {
-  font-size: 1.17rem;
+  font-size: 1.35rem;
   letter-spacing: 0.045em;
 }
 .filters button[aria-pressed="false"] {
@@ -645,32 +443,32 @@ nav a:is(:hover, [aria-current="page"])::after,
   text-transform: uppercase;
 }
 .show-date b {
-  font: 700 clamp(2.8rem, 4.1vw, 4.8rem) / 1 var(--display);
-  letter-spacing: -0.05em;
+  font: 400 clamp(2.8rem, 4.1vw, 4.8rem) / 1 var(--type);
+  letter-spacing: 0;
 }
 .show-date span span {
   display: block;
-  font: 700 1.5rem/1 var(--label);
+  font: 400 1.5rem/1 var(--type);
   letter-spacing: 0.03em;
 }
 .show-date span span:last-child {
-  font: normal 0.94rem/1.3 var(--mono);
+  font: normal 0.94rem/1.3 var(--type);
   letter-spacing: 0.04em;
   margin-top: 0.22rem;
 }
 .show-venue {
-  font: 700 clamp(1.6rem, 2.55vw, 3.1rem) / 1.1 var(--label);
+  font: 400 clamp(1.6rem, 2.55vw, 3.1rem) / 1.1 var(--type);
   text-transform: uppercase;
 }
 .show-city {
-  font-family: var(--mono);
-  font-size: clamp(0.94rem, 1.2vw, 1.3rem);
+  font-family: var(--type);
+  font-size: clamp(1.1rem, 1.55vw, 1.5rem);
 }
 .show-toggle {
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  font: 700 1.15rem/1 var(--label);
+  font: 400 1.15rem/1 var(--type);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -706,7 +504,7 @@ nav a:is(:hover, [aria-current="page"])::after,
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  font-size: 1rem;
+  font-size: 1.16rem;
   gap: 1.5rem;
 }
 .show-details p + p {
@@ -716,7 +514,7 @@ nav a:is(:hover, [aria-current="page"])::after,
   color: #53514e;
 }
 .show-details p:first-child {
-  font-weight: 700;
+  font-weight: 400;
 }
 .show-links {
   display: flex;
@@ -725,7 +523,7 @@ nav a:is(:hover, [aria-current="page"])::after,
   gap: 0.6rem 1.55rem;
 }
 .show-links a {
-  font-family: var(--mono);
+  font-family: var(--type);
   white-space: nowrap;
   text-decoration-color: var(--pink);
   text-decoration-thickness: 2px;
@@ -734,8 +532,91 @@ nav a:is(:hover, [aria-current="page"])::after,
   padding: 2rem 0;
   border-bottom: 1px solid;
 }
-.dates .text-link {
+.tour-links {
+  display: flex;
+  gap: 1.1rem 2rem;
+  align-items: center;
+  flex-wrap: wrap;
   margin-top: 2rem;
+}
+.tour-links .btn {
+  font-size: 1.16rem;
+  min-height: 2.9rem;
+  padding: 0.7em 1.3em;
+}
+.tour-links .text-link {
+  font-size: 1.12rem;
+}
+@media (max-width: 440px) {
+  .tour-links {
+    gap: 0.9rem;
+    justify-content: space-between;
+  }
+  .tour-links .btn {
+    font-size: 1.02rem;
+    padding-inline: 0.8rem;
+  }
+  .tour-links .text-link {
+    font-size: 0.98rem;
+    letter-spacing: 0.035em;
+  }
+}
+
+/* Keep the widget at its final width while it loads. Our own poster dates
+   are immediately usable, even when a privacy extension blocks the feed. */
+#tour-feed {
+  position: relative;
+  z-index: 1;
+}
+#tour-feed:not(.has-dates) {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+#tour-feed.has-dates {
+  border-block: 2px solid var(--black);
+}
+#tour-feed.has-dates:not([hidden]) + #show-list {
+  border-top: none;
+}
+#tour-feed .bit-widget {
+  letter-spacing: 0.035em;
+}
+#tour-feed .bit-widget .bit-event {
+  min-height: 6rem;
+  padding-block: 1.25rem;
+  align-items: center;
+}
+#tour-feed .bit-widget .bit-event .bit-venue {
+  font-size: clamp(1.6rem, 2.55vw, 3.1rem);
+  line-height: 1.12;
+}
+#tour-feed .bit-widget .bit-event .bit-date {
+  font-size: clamp(1.4rem, 2.25vw, 2.2rem);
+}
+#tour-feed .bit-widget :is(.bit-location, .bit-button) {
+  font-size: 1.16rem;
+  letter-spacing: 0.04em;
+}
+#venue-guide {
+  border-bottom: 1px solid #25252580;
+}
+#venue-guide > summary {
+  cursor: pointer;
+  padding: 1.1rem 0;
+  letter-spacing: 0.05em;
+}
+#venue-guide > summary:hover {
+  text-decoration: underline 3px var(--pink);
+  text-underline-offset: 5px;
+}
+#guide-list {
+  border-top: 1px solid #25252580;
+}
+@media (max-width: 730px) {
+  #tour-feed .bit-widget .bit-event {
+    align-items: stretch;
+  }
 }
 
 /* Archive teaser and contact */
@@ -758,7 +639,7 @@ footer,
 .teaser-copy p {
   max-width: 26rem;
   margin: 1.8rem 0 2rem;
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-size: clamp(1.2rem, 1.52vw, 1.4rem);
 }
 .pile {
   display: block;
@@ -816,11 +697,12 @@ footer {
 }
 .colophon small,
 .colophon a {
-  font-size: 0.81rem;
+  font-size: 1rem;
 }
 .colophon div {
   display: flex;
-  gap: 1.75rem;
+  flex-wrap: wrap;
+  gap: 0.7rem clamp(0.9rem, 1.8vw, 1.75rem);
 }
 .colophon a {
   text-decoration: none;
@@ -829,7 +711,7 @@ footer {
   color: var(--pink);
 }
 
-/* Bandcamp player and gallery */
+/* Music players and gallery */
 html:has(dialog[open]) {
   overflow: hidden;
 }
@@ -879,12 +761,50 @@ dialog::backdrop {
   background: #141414;
 }
 .player .mono {
-  font-size: 0.81rem;
+  font-size: 1rem;
   margin-right: 2rem;
 }
 .player h2 {
   font-size: clamp(2.25rem, 5vw, 3.5rem);
-  margin: 1rem 0 2rem;
+  margin: 0.55rem 0 1.15rem;
+}
+.music-switch {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 1.25rem;
+}
+.music-switch button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--white);
+  border: 1px solid #76736c;
+  min-height: 2.8rem;
+  font-size: 1.19rem;
+  letter-spacing: 0.055em;
+}
+.music-switch svg {
+  width: 1.3rem;
+}
+.music-switch button[aria-pressed="true"] {
+  color: var(--black);
+  background: var(--pink);
+  border-color: var(--pink);
+}
+.music-switch button[aria-pressed="false"]:hover {
+  border-color: var(--white);
+}
+.player .text-link[hidden] {
+  display: none;
+}
+.embed[data-playing="spotify"] {
+  background: #141414;
+}
+.embed[data-playing="spotify"] iframe {
+  height: 352px;
+  border-radius: 12px;
 }
 .embed {
   background: #333;
@@ -916,7 +836,7 @@ dialog::backdrop {
   object-fit: contain;
 }
 .viewer figcaption {
-  font: normal 0.91rem/1.4 var(--mono);
+  font: normal 1.08rem/1.38 var(--type);
   padding: 1rem 0;
 }
 .photo-controls {
@@ -925,7 +845,7 @@ dialog::backdrop {
   gap: 1rem;
 }
 .photo-controls button {
-  font: 700 1.05rem/1 var(--label);
+  font: 400 1.05rem/1 var(--type);
   text-transform: uppercase;
   padding: 0.8rem 1.25rem;
   letter-spacing: 0.05em;
@@ -959,9 +879,9 @@ dialog::backdrop {
 }
 .intro-grid p:not(.mono),
 .set-copy p:not(.mono) {
-  font-size: clamp(1rem, 1.18vw, 1.25rem);
-  line-height: 1.68;
-  max-width: 47ch;
+  font-size: clamp(1.15rem, 1.48vw, 1.42rem);
+  line-height: 1.48;
+  max-width: 54ch;
 }
 .intro-grid p + p {
   margin-top: 1rem;
@@ -1039,11 +959,6 @@ dialog::backdrop {
 .set-copy .btn {
   margin-top: 1.85rem;
 }
-.set-copy small {
-  font: normal 0.83rem/1.2 var(--mono);
-  display: block;
-  margin-top: 1.4rem;
-}
 .tracklist {
   list-style: none;
   margin: 0;
@@ -1062,7 +977,7 @@ dialog::backdrop {
   padding: 0.99rem 0.55rem;
   align-items: center;
   text-decoration: none;
-  font: 700 clamp(1.3rem, 1.85vw, 1.95rem) / 1.08 var(--label);
+  font: 400 clamp(1.3rem, 1.85vw, 1.95rem) / 1.08 var(--type);
   text-transform: uppercase;
   transition:
     background 0.16s,
@@ -1078,7 +993,7 @@ dialog::backdrop {
   height: 0.65em;
 }
 .tracklist .time {
-  font: normal 0.91rem/1.2 var(--mono);
+  font: normal 1.1rem/1.2 var(--type);
   margin-left: auto;
 }
 .art {
@@ -1125,7 +1040,7 @@ dialog::backdrop {
   z-index: 1;
   right: 0;
   bottom: 0;
-  font: normal 1.7rem/1 var(--mono);
+  font: normal 1.7rem/1 var(--type);
   width: 2.45rem;
   height: 2.45rem;
   background: var(--black);
@@ -1151,8 +1066,8 @@ dialog::backdrop {
   flex-wrap: wrap;
 }
 .listen-strip h3 {
-  font: 700 clamp(2.25rem, 3.65vw, 4rem) / 1 var(--label);
-  letter-spacing: -0.025em;
+  font: 400 clamp(2.25rem, 3.65vw, 4rem) / 1 var(--type);
+  letter-spacing: 0.012em;
   text-transform: uppercase;
 }
 .listen-strip span:not(.play-icon) {
@@ -1172,9 +1087,6 @@ dialog::backdrop {
   .hero-copy {
     width: 49%;
   }
-  .mixtape {
-    right: 0;
-  }
   .archive-cover {
     background-image: linear-gradient(to right, #10101080 48%, transparent 61%), url(design/ink.webp);
     background-size: 100% 100%;
@@ -1190,22 +1102,11 @@ dialog::backdrop {
   .wordmark {
     width: 34vw;
   }
-  .flip-note {
-    top: 110%;
-  }
   .actions .btn {
     min-width: 0;
     padding-inline: 1.1em;
     font-size: 1.1rem;
     min-height: 3rem;
-  }
-  .catalogue {
-    right: 0;
-    font-size: 0.75rem;
-    bottom: 7.5%;
-  }
-  .catalogue img {
-    height: 1.6em;
   }
   .show summary {
     grid-template-columns: 19% 36% 1fr auto;
@@ -1245,8 +1146,19 @@ dialog::backdrop {
   .show-toggle span {
     display: none;
   }
-  .catalogue {
-    display: none;
+}
+@media (min-width: 731px) and (max-width: 920px) {
+  .networks {
+    gap: 0;
+  }
+  .networks a {
+    min-width: 2rem;
+  }
+  .mast-inner {
+    width: 94%;
+  }
+  nav {
+    gap: 1.35rem;
   }
 }
 @media (max-width: 730px) {
@@ -1317,15 +1229,15 @@ dialog::backdrop {
     content: "";
     position: absolute;
     inset: auto 0 0;
-    height: min(96vw, 30rem);
+    height: min(118vw, 40rem);
     background: url(design/ink.webp) right center/185% 100% no-repeat;
     mask-image: linear-gradient(transparent, #000 19%);
     -webkit-mask-image: linear-gradient(transparent, #000 19%);
   }
   .stage {
     flex-direction: column;
-    gap: clamp(3.7rem, 15vw, 5rem);
-    padding: 2rem 0 clamp(7.25rem, 27.5vw, 8.75rem);
+    gap: clamp(2.7rem, 10vw, 4rem);
+    padding: 1.6rem 0 clamp(4.4rem, 16vw, 6.2rem);
   }
   .hero-copy {
     width: 100%;
@@ -1334,11 +1246,11 @@ dialog::backdrop {
     flex-direction: column;
   }
   .wordmark {
-    width: clamp(13rem, 57vw, 16rem);
+    width: clamp(11.5rem, 51vw, 16rem);
     margin: 0 0 1.22rem;
   }
   .genre {
-    font-size: 0.84rem;
+    font-size: 1.03rem;
     letter-spacing: 0.09em;
   }
   .actions {
@@ -1346,25 +1258,8 @@ dialog::backdrop {
     gap: 1rem;
   }
   .actions .btn {
-    padding-inline: 1.18em;
+    padding-inline: 1.36em;
     font-size: 1.125rem;
-  }
-  .mixtape {
-    position: relative;
-    transform: none;
-    width: min(78vw, 25rem);
-    top: auto;
-    right: auto;
-  }
-  .sparks {
-    top: -18%;
-    left: -6%;
-    width: 15%;
-  }
-  .flip-note {
-    font-size: clamp(1.58rem, 8.1cqw, 2rem);
-    left: 7%;
-    top: 105%;
   }
   .section-heading {
     margin-bottom: 1.8rem;
@@ -1379,7 +1274,7 @@ dialog::backdrop {
     gap: 1rem;
   }
   .filters button {
-    font-size: 1rem;
+    font-size: 1.15rem;
     letter-spacing: 0.025em;
   }
   .show summary {
@@ -1411,7 +1306,7 @@ dialog::backdrop {
   }
   .show-city {
     grid-column: 2;
-    font-size: 0.875rem;
+    font-size: 1.02rem;
     align-self: start;
   }
   .show-toggle {
@@ -1447,7 +1342,7 @@ dialog::backdrop {
     mask-image: linear-gradient(transparent, #000 23%);
   }
   .intro-grid .mono {
-    font-size: 0.8rem;
+    font-size: 1rem;
     margin-bottom: 1rem;
   }
   .intro-grid .headline {
@@ -1473,7 +1368,7 @@ dialog::backdrop {
     align-items: flex-start;
   }
   .art .text-link {
-    font-size: 0.8rem;
+    font-size: 1rem;
     align-self: auto;
   }
   .prints {
@@ -1520,7 +1415,7 @@ dialog::backdrop {
   }
   .colophon small,
   .colophon a {
-    font-size: 0.75rem;
+    font-size: 0.93rem;
     letter-spacing: 0.03em;
   }
   .colophon div {
@@ -1555,7 +1450,7 @@ dialog::backdrop {
     margin-bottom: 1.2rem;
   }
   .actions .btn {
-    font-size: 1rem;
+    font-size: 1.125rem;
     padding-inline: 1em;
   }
   .actions {
@@ -1571,7 +1466,7 @@ dialog::backdrop {
     font-size: 2.15rem;
   }
   .show-city {
-    font-size: 0.81rem;
+    font-size: 1rem;
   }
   .show-venue,
   .show-city {
@@ -1581,24 +1476,54 @@ dialog::backdrop {
     gap: 0;
   }
 }
+@media (max-width: 390px) {
+  .mast-inner {
+    gap: 0.36rem;
+  }
+  .networks a {
+    min-width: clamp(1.94rem, 9vw, 2.2rem);
+  }
+  .music-switch button {
+    font-size: 1.05rem;
+  }
+}
 @media (max-width: 350px) {
+  .logo img {
+    width: 3.35rem;
+  }
+  .player {
+    width: 100%;
+    max-width: 100%;
+    padding: 1.5rem 0.75rem;
+  }
+  .mast-inner {
+    gap: 0.2rem;
+    width: 94%;
+  }
+  .networks svg {
+    width: 1.23rem;
+  }
+  .networks a {
+    min-width: 1.9rem;
+  }
+
   .actions .btn {
     font-size: 1rem;
     gap: 0.45em;
     padding-inline: 0.72em;
   }
   .intro-grid .mono {
-    font-size: 0.75rem;
+    font-size: 0.93rem;
     letter-spacing: 0.02em;
   }
   .footer-grid .btn {
     padding-inline: 1rem;
   }
   .stage {
-    gap: 3.4rem;
+    gap: 2.45rem;
   }
   .hero::before {
-    height: 103vw;
+    height: 123vw;
   }
   .set-copy h2 {
     font-size: 2.25rem;
@@ -1607,7 +1532,7 @@ dialog::backdrop {
     min-width: 7rem;
   }
   .viewer figcaption {
-    font-size: 0.8rem;
+    font-size: 1rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

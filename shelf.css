@@ -1,0 +1,537 @@
+/* The print and the shelf share a single scale, from mobile up to desktop. */
+.rack {
+  position: relative;
+  flex: 0 0 54%;
+  width: 54%;
+  margin-left: auto;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.rack [hidden] {
+  display: none !important;
+}
+.print-holder {
+  position: relative;
+  width: 83%;
+  margin: 0 auto;
+  transform: rotate(3deg);
+  transform-origin: 50% 65%;
+  transition: transform 0.4s ease;
+}
+.print-holder::before {
+  position: absolute;
+  content: "";
+  z-index: 4;
+  pointer-events: none;
+  background: #e6dac0 url(design/stock.webp);
+  background-blend-mode: multiply;
+  width: 30%;
+  height: 9.5%;
+  left: 34%;
+  top: -4.75%;
+  opacity: 0.93;
+  transform: rotate(-8deg);
+  clip-path: polygon(
+    1% 0,
+    99% 0,
+    98% 12%,
+    100% 15%,
+    98% 22%,
+    99% 30%,
+    98% 33%,
+    100% 42%,
+    99% 61%,
+    100% 66%,
+    99% 80%,
+    100% 91%,
+    99% 100%,
+    1% 100%,
+    0 90%,
+    1% 84%,
+    0 79%,
+    2% 66%,
+    0 59%,
+    1% 46%,
+    0 42%,
+    1% 35%,
+    0 28%,
+    1% 21%,
+    2% 12%,
+    0 6%
+  );
+}
+.display-frame {
+  position: relative;
+  background: var(--white) url(design/stock.webp);
+  background-blend-mode: multiply;
+  box-shadow:
+    0 0.5cqw 0.4cqw #0006,
+    0.5cqw 1.5cqw 2.2cqw #0008;
+  padding: 1.1cqw;
+}
+.display-frame::before {
+  content: "";
+  display: block;
+  aspect-ratio: 2048/1362;
+  background: #111;
+}
+.rack[data-active] .print-holder {
+  transform: rotate(0);
+}
+.pane {
+  position: absolute;
+  inset: 1.1cqw;
+  overflow: hidden;
+  background: #111;
+}
+.wash-lines {
+  position: absolute;
+  width: 13%;
+  top: -9%;
+  left: -11.5%;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+.photo-link,
+.photo-link img,
+.art-slide,
+.art-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+/* Centre the performers in each version of the stage shot. */
+.photo-link img {
+  transform: scale(1.075);
+}
+.viewer img.stage-image {
+  width: min(111dvh, 100%);
+  max-height: none;
+  aspect-ratio: 2048/1362;
+  clip-path: inset(0 3.5%);
+}
+@media (max-width: 730px) {
+  .viewer img.stage-image {
+    width: min(90dvh, 100%);
+  }
+}
+.photo-link:focus-visible,
+.art-slide:focus-visible {
+  outline-offset: -4px;
+}
+.enlarge {
+  position: absolute;
+  top: 4%;
+  right: 3%;
+  padding: 0.6cqw;
+  color: #fff;
+  width: clamp(1.65rem, 6.5cqw, 2.75rem);
+  background: #0009;
+  opacity: 0.8;
+}
+.photo-link:hover .enlarge {
+  opacity: 1;
+  background: var(--pink);
+  color: #111;
+}
+.eject {
+  width: clamp(2.3rem, 7.1cqw, 3rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  top: 1.6cqw;
+  right: 1.6cqw;
+  z-index: 4;
+  background: #101010e8;
+}
+.eject::before,
+.eject::after {
+  width: 55%;
+  left: 22.5%;
+}
+.tape-row {
+  position: relative;
+  z-index: 2;
+  margin: 2.8cqw auto 0;
+  display: flex;
+  justify-content: space-between;
+  width: 94%;
+}
+.case {
+  flex: 0 0 32%;
+  display: block;
+  color: #141214;
+  position: relative;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.shell {
+  display: block;
+  position: relative;
+  aspect-ratio: 1.5;
+  z-index: 1;
+  transform-origin: bottom center;
+  background: transparent url(design/cassette-pair.webp) center top/100% 200% no-repeat;
+  filter: drop-shadow(0 0.5cqw 0.25cqw #0009) drop-shadow(0.5cqw 0.85cqw 0.7cqw #0009);
+  transition: transform 0.28s cubic-bezier(0.2, 0.78, 0.28, 1.4);
+}
+.studio-case .shell {
+  background-image: url(design/cassette.webp);
+  background-size: 100% 100%;
+}
+.art-case .shell {
+  background-position: bottom center;
+}
+.shell span {
+  display: flex;
+  position: absolute;
+  width: 90%;
+  height: 22%;
+  top: 10%;
+  left: 5%;
+  justify-content: center;
+  align-items: center;
+  padding-top: 0.32cqw;
+  color: #101010;
+  font: 400 4.35cqw/1 var(--type);
+  letter-spacing: 0.063em;
+  transform: rotate(-1deg);
+}
+.studio-case .shell span {
+  top: 11%;
+}
+.art-case .shell span {
+  transform: rotate(0.8deg);
+}
+.case::after {
+  content: "";
+  position: absolute;
+  width: 98%;
+  height: 4%;
+  left: 1%;
+  bottom: -1%;
+  box-shadow: 0 -0.7cqw 1.1cqw 0.5cqw #000c;
+  background: #0008;
+}
+.studio-case {
+  --angle: -4deg;
+  --tint: #fff2c9;
+}
+.live-case {
+  --angle: 2deg;
+  --tint: var(--pink);
+}
+.art-case {
+  --angle: 4deg;
+  --tint: #75ffe1;
+}
+@media (hover: hover) {
+  .case:hover .shell {
+    transform: translateY(-1.7cqw) rotate(var(--angle));
+  }
+}
+.case[aria-pressed="true"] .shell,
+.case:focus-visible .shell {
+  transform: translateY(-3.2cqw) rotate(var(--angle)) scale(1.045);
+  filter: drop-shadow(0 0.6cqw 0.55cqw #000e) drop-shadow(0.32cqw 0.45cqw 0 var(--tint));
+}
+.case:active .shell {
+  transform: translateY(0.2cqw);
+}
+.ledge {
+  position: relative;
+  width: 100%;
+  margin-top: -0.18cqw;
+  height: 3.05cqw;
+  background: linear-gradient(
+    to bottom,
+    #727074 0,
+    #b8b4af 5%,
+    #373439 13%,
+    #28292b 33%,
+    #151516 85%,
+    #080808 96%,
+    #454447 99%
+  );
+  box-shadow: 0 1.2cqw 1.4cqw #000b;
+}
+.ledge:before {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 2.75cqw;
+  bottom: 100%;
+  left: 0;
+  background: linear-gradient(#0c0c0c, #675f64 70%, #473e43);
+  clip-path: polygon(2.4% 0, 97.6% 0, 100% 100%, 0 100%);
+}
+.ledge:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 2% 48%,
+      #161616 0.28cqw,
+      #968d8d 0.31cqw,
+      #202024 0.61cqw,
+      transparent 0.65cqw
+    ),
+    radial-gradient(
+      circle at 98% 48%,
+      #161616 0.28cqw,
+      #968d8d 0.31cqw,
+      #202024 0.61cqw,
+      transparent 0.65cqw
+    ),
+    url(design/stock.webp);
+  background-blend-mode: normal, normal, multiply;
+  mix-blend-mode: multiply;
+  opacity: 0.72;
+}
+.under-shelf {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 9cqw;
+  margin: 1.4cqw 2cqw 0 8cqw;
+}
+.shelf-note {
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+  font-size: clamp(1.18rem, 4.55cqw, 2.5rem);
+  line-height: 1;
+  letter-spacing: 0.055em;
+  transform: rotate(-5deg);
+  text-shadow: 0 2px 5px black;
+}
+.shelf-note svg {
+  width: 13cqw;
+  transform: translateY(-1.7cqw);
+  filter: drop-shadow(1px 1px 2px #0007);
+}
+.catalogue {
+  font-size: clamp(0.77rem, 2.4cqw, 1.22rem);
+  letter-spacing: 0.16em;
+  line-height: 1;
+  opacity: 0.91;
+}
+.catalogue img {
+  width: 100%;
+  height: 3.25cqw;
+  margin-bottom: 0.65cqw;
+}
+
+/* Contents displayed when the tapes are picked. */
+.rack[data-active] .pane:not([hidden]) {
+  animation: load-tape 0.31s ease-out;
+}
+@keyframes load-tape {
+  from {
+    opacity: 0.4;
+    transform: translateY(-1.5%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.studio-pane,
+.live-pane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.1cqw;
+}
+.studio-pane h2,
+.live-pane h2 {
+  font-size: min(6.6cqw, 3.3rem);
+  letter-spacing: 0.025em;
+  margin: 0;
+  line-height: 1;
+}
+.studio-pane .text-link,
+.live-pane .text-link {
+  font-size: clamp(0.95rem, 3.4cqw, 1.3rem);
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+}
+.studio-pane {
+  background: #121212;
+}
+#shelf-player {
+  width: 93%;
+  max-width: 700px;
+  background: #333;
+}
+#shelf-player iframe {
+  width: 100%;
+  display: block;
+  border: 0;
+}
+/* When an open player is resized, keep the audio running in the same iframe. */
+@container (max-width: 600px) {
+  #shelf-player iframe[height="208"] {
+    height: 120px;
+  }
+}
+@container (max-width: 392px) {
+  .studio-pane:has(iframe:not([height="42"])) {
+    gap: 1cqw;
+    justify-content: space-evenly;
+  }
+  .studio-pane:has(iframe:not([height="42"])) h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .studio-pane:has(iframe:not([height="42"])) #shelf-player {
+    width: calc(100% - 2.8rem);
+    margin-right: 2.55rem;
+  }
+}
+.live-pane {
+  text-align: center;
+  gap: 2.35cqw;
+  background:
+    linear-gradient(#0008, #070608cc),
+    url(images/on-stage.webp) center/107.5% auto no-repeat;
+}
+.live-pane h2 {
+  font-size: 9.3cqw;
+}
+.live-pane p {
+  letter-spacing: 0.13em;
+  font-size: max(1rem, 3.4cqw);
+}
+.live-pane .btn {
+  font-size: clamp(1rem, 4cqw, 1.65rem);
+  margin-top: 1cqw;
+  min-height: clamp(2.4rem, 8.5cqw, 3.5rem);
+  padding: 0.48em 1.3em;
+}
+.step-art {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(2.25rem, 8cqw, 3.25rem);
+  aspect-ratio: 1;
+  background: #0a0a0aca;
+  display: grid;
+  place-items: center;
+}
+.step-art:focus-visible {
+  outline-offset: -3px;
+}
+.step-art svg {
+  width: 29%;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.8;
+}
+.before {
+  left: 0;
+}
+.after {
+  right: 0;
+}
+.step-art:hover {
+  color: var(--pink);
+}
+.print-number {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #101010df;
+  padding: 0.2em 0.7em;
+  line-height: 1.12;
+  color: var(--white);
+  font-size: clamp(1rem, 3cqw, 1.25rem);
+  pointer-events: none;
+}
+@media (max-width: 1050px) and (min-width: 731px) {
+  .rack {
+    flex-basis: 52%;
+    margin-right: -1%;
+  }
+  .tape-row {
+    margin-top: 4.8cqw;
+  }
+  .actions .btn {
+    font-size: 1.2rem;
+  }
+}
+@media (max-width: 730px) {
+  .rack {
+    flex: auto;
+    width: min(105%, 31rem);
+    margin: 0;
+    max-width: none;
+  }
+  .print-holder {
+    width: 91%;
+  }
+  .wash-lines {
+    width: 10%;
+    top: -8%;
+    left: -6.8%;
+  }
+  .rack .shell span {
+    font-size: 4.85cqw;
+    letter-spacing: 0.045em;
+  }
+  .tape-row {
+    width: 97%;
+    margin-top: 4.8cqw;
+  }
+  .under-shelf {
+    margin: 2.2cqw 3cqw 0;
+    height: 10cqw;
+  }
+  .hero .btn {
+    font-size: 1.18rem;
+  }
+  .live-pane .btn {
+    font-size: 1.1rem;
+  }
+  .hero-copy .btn-outline {
+    background: #1010109e;
+  }
+}
+@media (max-width: 350px) {
+  .hero .actions .btn {
+    font-size: 1.03rem;
+  }
+  .wash-lines {
+    top: -8%;
+    width: 9%;
+  }
+}
+
+/* The cassette plays Bandcamp directly. Spotify uses the full-size player. */
+.studio-links {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.65rem, 4.2cqw, 2rem);
+  align-items: center;
+}
+.studio-links .text-link {
+  display: inline-flex;
+  gap: 0.35em;
+  align-items: center;
+  text-underline-offset: 0.19em;
+  padding-block: 0.18em;
+}
+.studio-links svg {
+  width: 1em;
+}
+@container (max-width: 345px) {
+  .studio-links .text-link {
+    font-size: 0.9rem;
+    letter-spacing: 0.015em;
+  }
+}
